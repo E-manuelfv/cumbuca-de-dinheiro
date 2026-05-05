@@ -1,23 +1,274 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <title>Cumbuca de Dinheiro</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cumbuca de Dinheiro</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --apple-bg: #f5f5f7;
+            --apple-text: #1d1d1f;
+            --apple-text-secondary: #86868b;
+            --apple-blue: #0071e3;
+            --apple-green: #34c759;
+            --apple-red: #ff3b30;
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.5);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
+            color: var(--apple-text);
+            min-height: 100vh;
+            padding: 20px 0;
+            background-attachment: fixed;
+        }
+
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
+            padding: 24px;
+            margin-bottom: 24px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .glass-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        h2, h3, h4, h5 { font-weight: 600; letter-spacing: -0.5px; }
+        .text-secondary { color: var(--apple-text-secondary) !important; }
+
+        /* Controles de Formulário Estilo Apple */
+        .form-control, .form-select {
+            border-radius: 12px;
+            border: 1px solid rgba(0,0,0,0.1);
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.9);
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.02);
+            transition: all 0.2s;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--apple-blue);
+            box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.2);
+        }
+
+        /* Botões */
+        .btn-apple {
+            background-color: var(--apple-blue);
+            color: white;
+            border-radius: 50rem;
+            padding: 10px 24px;
+            font-weight: 500;
+            border: none;
+            transition: all 0.2s ease;
+        }
+        .btn-apple:hover {
+            background-color: #005bb5;
+            transform: scale(1.02);
+        }
+        
+        .btn-apple-danger {
+            background-color: transparent;
+            color: var(--apple-red);
+            border: 1px solid var(--apple-red);
+            border-radius: 50rem;
+            padding: 8px 20px;
+            transition: all 0.2s;
+        }
+        .btn-apple-danger:hover {
+            background-color: var(--apple-red);
+            color: white;
+        }
+
+        /* Radio Buttons (Segmented Control Vibe) */
+        .btn-check:checked + .btn-outline-success {
+            background-color: var(--apple-green);
+            color: white;
+            border-color: var(--apple-green);
+        }
+        .btn-check:checked + .btn-outline-danger {
+            background-color: var(--apple-red);
+            color: white;
+            border-color: var(--apple-red);
+        }
+
+        /* Lista de Lançamentos */
+        .transaction-list {
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+        
+        /* Custom Scrollbar */
+        .transaction-list::-webkit-scrollbar { width: 6px; }
+        .transaction-list::-webkit-scrollbar-track { background: transparent; }
+        .transaction-list::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 10px; }
+
+        .transaction-item {
+            background: rgba(255,255,255,0.8);
+            border-radius: 14px;
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideDown 0.3s ease-out forwards;
+            border: 1px solid rgba(255,255,255,0.4);
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .text-green { color: var(--apple-green); font-weight: 600; }
+        .text-red { color: var(--apple-red); font-weight: 600; }
+        .btn-delete { color: #a1a1a6; cursor: pointer; transition: color 0.2s; background: none; border: none; }
+        .btn-delete:hover { color: var(--apple-red); }
+
+        /* Sliders / Inputs Distribution */
+        .dist-row { display: flex; align-items: center; margin-bottom: 15px; }
+        .dist-row label { flex: 1; font-weight: 500; font-size: 0.95rem;}
+        .dist-row input { width: 80px; text-align: center; }
+        .dist-value { flex: 1; text-align: right; font-weight: 600; font-size: 0.95rem; }
+
+        .balance-hero { font-size: 2.5rem; font-weight: 700; letter-spacing: -1px; }
+    </style>
 </head>
-
 <body>
-  <div class="container py-4">
-    <h2 class="text-center mb-4">💰 Cumbuca de Dinheiro</h2>
 
-    <div id="app"></div>
-  </div>
+<div class="container">
+    <div class="row text-center mb-4">
+        <h2 class="fw-bold"><i class="fa-solid fa-piggy-bank text-secondary me-2"></i> Cumbuca de Dinheiro</h2>
+        <p class="text-secondary">Controle financeiro simples e elegante</p>
+    </div>
 
-  <script type="module" src="assets/js/app.js"></script>
+    <div class="row">
+        <div class="col-lg-4">
+            
+            <div class="glass-card text-center">
+                <h6 class="text-secondary text-uppercase" style="letter-spacing: 1px; font-size: 0.75rem;">Saldo Atual</h6>
+                <div class="balance-hero my-2" id="current-balance">R$ 0,00</div>
+                <div class="d-flex justify-content-between mt-3 px-3">
+                    <div>
+                        <small class="text-secondary">Ganhos</small><br>
+                        <span class="text-green" id="total-income">R$ 0,00</span>
+                    </div>
+                    <div>
+                        <small class="text-secondary">Despesas</small><br>
+                        <span class="text-red" id="total-expense">R$ 0,00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <h5 class="mb-3"><i class="fa-solid fa-plus-circle me-2 text-secondary"></i>Novo Lançamento</h5>
+                <form id="tx-form">
+                    <div class="mb-3">
+                        <input type="text" id="desc" class="form-control" placeholder="Descrição (ex: Salário, Padaria)" autocomplete="off">
+                    </div>
+                    <div class="mb-3">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-0" style="border-radius: 12px 0 0 12px;">R$</span>
+                            <input type="number" id="amount" class="form-control border-start-0" placeholder="0,00" step="0.01" style="border-radius: 0 12px 12px 0;">
+                        </div>
+                    </div>
+                    <div class="mb-4 d-flex gap-2">
+                        <input type="radio" class="btn-check" name="type" id="type-income" value="income" checked>
+                        <label class="btn btn-outline-success flex-fill rounded-pill" for="type-income">Ganho</label>
+
+                        <input type="radio" class="btn-check" name="type" id="type-expense" value="expense">
+                        <label class="btn btn-outline-danger flex-fill rounded-pill" for="type-expense">Despesa</label>
+                    </div>
+                    <button type="submit" class="btn-apple w-100">Adicionar</button>
+                </form>
+            </div>
+
+            <div class="glass-card">
+                <h5 class="mb-3"><i class="fa-solid fa-list me-2 text-secondary"></i>Histórico</h5>
+                <div class="transaction-list" id="tx-list">
+                    </div>
+            </div>
+
+            <div class="glass-card">
+                <h5 class="mb-3"><i class="fa-solid fa-chart-pie me-2 text-secondary"></i>Distribuição da Carteira</h5>
+                <p class="text-secondary" style="font-size: 0.85rem;">Defina a porcentagem ideal para o seu saldo positivo (Deve somar 100%).</p>
+                
+                <div id="dist-error" class="alert alert-danger d-none py-2" style="font-size: 0.85rem; border-radius: 10px;"></div>
+
+                <div class="dist-row">
+                    <label>📈 Investir</label>
+                    <input type="number" class="form-control form-control-sm dist-input" id="dist-invest" value="30" min="0" max="100">
+                    <span class="dist-value text-green" id="val-invest">R$ 0,00</span>
+                </div>
+                <div class="dist-row">
+                    <label>🏠 Gastos Fixos</label>
+                    <input type="number" class="form-control form-control-sm dist-input" id="dist-fixed" value="50" min="0" max="100">
+                    <span class="dist-value text-primary" id="val-fixed">R$ 0,00</span>
+                </div>
+                <div class="dist-row">
+                    <label>☕ Saídas / Lazer</label>
+                    <input type="number" class="form-control form-control-sm dist-input" id="dist-leisure" value="20" min="0" max="100">
+                    <span class="dist-value text-warning" id="val-leisure" style="color: #ff9500 !important;">R$ 0,00</span>
+                </div>
+            </div>
+
+            <div class="text-center mb-4">
+                <button class="btn-apple-danger" onclick="clearAllData()"><i class="fa-solid fa-trash-can me-2"></i>Limpar todos os dados</button>
+            </div>
+
+        </div>
+
+        <div class="col-lg-8">
+            
+            <div class="glass-card">
+                <h5 class="mb-3"><i class="fa-solid fa-chart-line me-2 text-secondary"></i>Evolução do Saldo</h5>
+                <div style="height: 300px;">
+                    <canvas id="evolutionChart"></canvas>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="glass-card h-100">
+                        <h5 class="mb-3 text-center" style="font-size: 1.1rem;">Ganhos vs Despesas</h5>
+                        <div style="height: 250px;">
+                            <canvas id="comparisonChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="glass-card h-100">
+                        <h5 class="mb-3 text-center" style="font-size: 1.1rem;">Distribuição Atual</h5>
+                        <div style="height: 250px; position: relative;">
+                            <canvas id="distributionChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="assets/js/app.js"></script>
 </body>
 </html>
